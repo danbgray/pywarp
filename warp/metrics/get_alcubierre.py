@@ -1,6 +1,11 @@
 import numpy as np
 from datetime import date
-from .utils import setMinkowskiThreePlusOne, shapeFunction_Alcubierre, threePlusOneBuilder
+from .utils import (
+    setMinkowskiThreePlusOne,
+    shapeFunction_Alcubierre,
+    threePlusOneBuilder,
+    warnIfWallUnresolved,
+)
 
 def metric_get_alcubierre(gridSize, worldCenter, v, R, sigma, gridScale=(1, 1, 1, 1)):
     metric = {
@@ -31,6 +36,7 @@ def metric_get_alcubierre(gridSize, worldCenter, v, R, sigma, gridScale=(1, 1, 1
     xs = t * v * c
     r = np.sqrt((x - xs)**2 + y**2 + z**2)
     fs = shapeFunction_Alcubierre(r, R, sigma)
+    warnIfWallUnresolved(gridScale, sigma)
 
     beta[0] = -v * fs
 
@@ -68,6 +74,7 @@ def metric_get_alcubierre_comoving(gridSize, worldCenter, v, R, sigma, gridScale
 
     r = np.sqrt(x**2 + y**2 + z**2)
     fs = shapeFunction_Alcubierre(r, R, sigma)
+    warnIfWallUnresolved(gridScale, sigma)
 
     beta[0] = v * (1 - fs)
 
