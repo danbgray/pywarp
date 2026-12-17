@@ -38,9 +38,16 @@ These helpers return metric dictionaries ready for further analysis or energy co
 
 ## Energy-condition evaluation
 
+> Switched off in 0.2.0, because the answers were wrong. The functions raise `NotReliableError`
+> until they are rewritten for 0.3.0.
+
 Energy conditions can be computed with `warp.analyzer.get_energy_conditions.get_energy_conditions`. Pass a stress–energy tensor and the metric used to generate it along with the condition name ("Null", "Weak", "Strong" or "Dominant"). The routine returns maps showing where a given condition is satisfied.
 
 ## Example workflows
+
+> Switched off in 0.2.0, because the answers were wrong. The energy conditions, pipeline helpers
+> and notebooks need functions that raise `NotReliableError`
+> until they are rewritten for 0.3.0.
 
 Typical analyses create a metric, compute the energy tensor and then check energy conditions. The [notebooks](../notebooks) walk through these steps in detail. Start with [`intro.ipynb`](../notebooks/intro.ipynb) for a basic demonstration or [`rust_demo.ipynb`](../notebooks/rust_demo.ipynb) to see the Rust accelerated functions.
 

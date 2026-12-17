@@ -38,62 +38,38 @@ the active environment.
 
 ## Usage
 
-To use PyWarp, you can import the necessary functions and pass the required parameters. Here is an example:
-```
-import numpy as np
-from warp.core import energy_tensor
+This builds an Alcubierre drive in the bubble's own frame and finds its energy density:
 
-tensor = np.zeros((4, 4, 2, 2, 2, 2))
-
-# Define the values for the diagonal elements
-values = [-1, 1, 1, 1]
-
-# Assign values to the diagonal elements for all combinations of the last four indices
-for idx in range(4):
-    tensor[idx, idx, :, :, :, :] = values[idx]
-
-metric = {
-    'type': "Metric",
-    'tensor': tensor,
-    'coords': "cartesian",
-    'index': "covariant",
-    'scaling': [1, 1, 1, 1],
-    'name': "Minkowski"
-}
-
-energy = energy_tensor(metric, diff_order='fourth')
-
-print("Energy Tensor shape:", energy['tensor'].shape)
-```
-
-For sweeps over multiple metrics you can use `run_parameter_sweep` from the `warp.pipeline` module.
 ```python
-from warp.pipeline import run_parameter_sweep
-outputs = run_parameter_sweep([metric])
+from warp.core import alcubierre_comoving_metric, energy_tensor
+
+# half the speed of light, radius 8, wall 2 / sigma = 2 thick, points every 0.5
+metric = alcubierre_comoving_metric(
+    (1, 49, 49, 49), (0, 12, 12, 12), v=0.5, R=8, sigma=1, grid_scale=(1, 0.5, 0.5, 0.5)
+)
+density = energy_tensor(metric)["tensor"][0, 0, 0]  # seen by an observer at rest
+
+print(density.min())  # about -0.0006: negative energy, in the wall
 ```
 
+Energies are in geometric units (G = c = 1). Pass `units="si"` for J/m^3 on a grid in metres.
 
-Example notebooks are located in the `notebooks/` directory. Start Jupyter and open
-`intro.ipynb` to see a full workflow that builds a metric, computes its energy tensor
-and visualizes the result using Plotly. The `rust_demo.ipynb` notebook shows the same
-workflow using the Rust extensions for faster linear algebra.
+The results are checked against equation 19 of
+[Alcubierre's paper](https://arxiv.org/abs/gr-qc/0009013) and the total energy in
+[Pfenning and Ford](https://arxiv.org/abs/gr-qc/9702026).
 
-The flow line examples demonstrated in the notebook follow the guidelines
-outlined in `docs/2102.06824v2.pdf`. After installing the dependencies you can
-launch the notebook with:
-
-```bash
-jupyter notebook notebooks/intro.ipynb
-```
+**Switched off until 0.3.0:** energy conditions, the kinematic scalars, `eval_metric` and the
+pipeline functions. They gave wrong answers and now raise `NotReliableError`. The notebooks in
+`notebooks/` need them, so they do not run on 0.2.0. See [CHANGELOG.md](CHANGELOG.md).
 
 For a full manual that mirrors the structure of the WarpFactory GitBook see
 `docs/guide/index.md`.
 
 ## Building the Rust extension
 
-The `c4_inv` routine is implemented in Rust for improved performance. Installing
-the project with `pip` or running `maturin develop` will compile the extension
-for the active environment. To rebuild the extension during development run:
+`warp.warp_core` holds Rust versions of the solver's inner steps. In 0.2.0 the solver does
+not use them; 0.3.0 will. Installing with `pip` or running `maturin develop` compiles the extension
+for the active environment. To rebuild it during development run:
 
 ```bash
 maturin develop
@@ -105,7 +81,7 @@ environment. To create a wheel manually you can also run `maturin build`.
 
 Some solver routines can run on a CUDA capable device when
 [CuPy](https://cupy.dev/) is installed. Pass ``try_gpu=1`` to functions such as
-``energy_tensor`` or ``eval_metric`` to enable the GPU kernels. If CuPy is not
+``energy_tensor`` to enable the GPU kernels. If CuPy is not
 available or no compatible GPU is detected the code automatically falls back to
 NumPy implementations.
 
@@ -124,3 +100,9 @@ pipenv run pytest
 If you installed the package with `pip` in a virtualenv simply run `pytest` from
 that environment.
 
+## Credit
+
+PyWarp follows the structure of [WarpFactory](https://github.com/NerdsWithAttitudes/WarpFactory)
+by Christopher Helmerich, Jared Fuchs and colleagues, which is also under the MIT licence. Their
+paper is "Analyzing Warp Drive Spacetimes with Warp Factory",
+[arXiv:2404.03095](https://arxiv.org/abs/2404.03095).
