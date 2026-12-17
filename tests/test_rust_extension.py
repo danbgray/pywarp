@@ -6,14 +6,14 @@ from warp.solver.get_energy_tensor import _ricciT_loops
 
 def _import_rust_funcs():
     try:
-        import warp_core  # type: ignore
+        from warp import warp_core  # type: ignore
     except Exception:
         pytest.skip("warp_core extension not available")
     funcs = []
     for name in [
         "take_finite_difference1",
         "take_finite_difference2",
-        "ricci_t_loops",
+        "_ricci_t_loops",
     ]:
         if not hasattr(warp_core, name):
             pytest.skip(f"warp_core missing {name}")
