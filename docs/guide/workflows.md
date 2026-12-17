@@ -18,7 +18,7 @@ Typical steps:
 2. Compute the stress--energy tensor and evaluate energy conditions:
    ```python
    from warp.core import energy_tensor
-   from warp.analyzer import eval_metric
+   from warp.analyzer.eval_metric import eval_metric
    tensor = energy_tensor(metric)
    results = eval_metric(metric)
    ```

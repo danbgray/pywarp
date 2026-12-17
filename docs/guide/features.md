@@ -1,7 +1,13 @@
 # Features
 
-Recent work completed the initial roadmap in `docs/TASKS.md`. Momentum flow line tracing now supports adaptive step sizes and threshold-based termination. The [intro notebook](../notebooks/intro.ipynb) demonstrates these capabilities together with plots of the kinematic scalars.
+- Metrics: flat space, and the Alcubierre drive seen from outside or from inside the bubble.
+- The energy tensor of any metric on a grid, with second- or fourth-order differences, in geometric
+  or SI units.
+- Plots of tensors, scalar fields and vector fields.
 
-Solver routines were also optimised using a small Rust extension. The resulting speed ups are showcased in [rust_demo.ipynb](../notebooks/rust_demo.ipynb).
+Waiting for 0.3.0:
+- Energy conditions, expansion, shear and vorticity.
+- A solver that uses the Rust extension.
+- The notebooks.
 
-Further enhancements are planned; consult `docs/TASKS.md` for details and upcoming milestones.
+Momentum flow lines fail with recent versions of NumPy.

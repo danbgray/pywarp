@@ -5,7 +5,7 @@ import warnings
 import numpy as np
 import pytest
 
-from warp.core import alcubierre_comoving_metric, alcubierre_metric
+from warp.core import alcubierre_comoving_metric, alcubierre_metric, minkowski_metric
 from warp.metrics.utils import shapeFunction_Alcubierre, threePlusOneBuilder
 
 V, R, SIGMA = 0.5, 2.0, 2.0
@@ -61,7 +61,8 @@ def test_builder_with_a_full_spatial_metric():
     g = threePlusOneBuilder(alpha, beta, gamma)
 
     assert np.allclose(g, np.swapaxes(g, 0, 1))
-    assert np.allclose(g[2, 3], gamma[5])
+    for value, place in zip(gamma, [(1, 1), (2, 2), (3, 3), (1, 2), (1, 3), (2, 3)]):
+        assert np.array_equal(g[place], value)
     inverse = np.linalg.inv(np.moveaxis(g, (0, 1), (-2, -1)))
     assert np.allclose(inverse[..., 0, 0], -1 / alpha**2)
 
@@ -79,3 +80,26 @@ def test_a_wall_the_grid_cannot_resolve_warns(build):
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         build((1, 20, 20, 20), (0, 1, 1, 1), 0.5, 8, 4, (1, 0.1, 0.1, 0.1))
+
+
+@pytest.mark.parametrize("axis", [1, 2, 3])
+def test_the_coarsest_axis_decides_the_warning(axis):
+    scale = [1, 0.1, 0.1, 0.1]
+    scale[axis] = 1
+    with pytest.warns(UserWarning, match="grid spacing is 1"):
+        alcubierre_comoving_metric((1, 9, 9, 9), (0, 1, 1, 1), 0.5, 8, 4, scale)
+
+
+def test_a_time_step_that_jumps_the_wall_warns():
+    """The bubble must not move more than a quarter of its wall in 1 step."""
+    size, centre = (7, 9, 9, 9), (0, 1, 1, 1)
+    with pytest.warns(UserWarning, match="time step"):
+        alcubierre_metric(size, centre, 0.5, 2, 2, (1, 0.25, 0.25, 0.25))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        alcubierre_metric(size, centre, 0.5, 2, 2, (0.25,) * 4)
+
+
+def test_short_grid_scaling_is_refused():
+    with pytest.raises(ValueError, match="4 spacings"):
+        minkowski_metric((6, 6, 6, 6), (0.1, 0.1, 0.1))

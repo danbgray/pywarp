@@ -33,5 +33,12 @@ def test_metric_tensor_needed(setup_tensors):
     with pytest.raises(ValueError):
         change_tensor_index(input_tensor, 'contravariant')
 
+@pytest.mark.parametrize("start, end", [("mixedupdown", "mixeddownup"), ("mixeddownup", "mixedupdown")])
+def test_unsupported_change_is_refused(setup_tensors, start, end):
+    input_tensor, metric_tensor = setup_tensors
+    input_tensor['index'] = start
+    with pytest.raises(ValueError, match="not supported"):
+        change_tensor_index(input_tensor, end, metric_tensor)
+
 if __name__ == '__main__':
     pytest.main()

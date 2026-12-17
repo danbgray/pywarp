@@ -18,16 +18,28 @@ def shapeFunction_Alcubierre(r, R, sigma):
     """Alcubierre's equation 6: 1 inside the bubble, 0 far outside, 0.5 at ``R``.
 
     ``sigma`` is 1/length. The wall's thickness, taken as 1 divided by its
-    steepest slope, is ``2 / sigma``.
+    steepest slope, is ``2 / sigma`` when ``R`` is at least that large.
     """
     if R <= 0 or sigma <= 0:
         raise ValueError("R and sigma must both be greater than 0.")
     return (np.tanh(sigma * (r + R)) - np.tanh(sigma * (r - R))) / (2 * np.tanh(sigma * R))
 
-def warnIfWallUnresolved(gridScale, sigma):
-    """Warn when fewer than 4 grid points cross the bubble's wall."""
+def warnIfWallUnresolved(gridScale, sigma, v=0):
+    """Warn when fewer than 4 grid points cross the bubble's wall.
+
+    ``v`` is the bubble's speed through the grid: in 1 time step it should not
+    move further than the widest spacing allowed.
+    """
     needed = 0.5 / sigma
-    widest = max(gridScale[1:4])
+    widest = max(abs(spacing) for spacing in gridScale[1:4])
+    if abs(v * gridScale[0]) > needed:
+        warnings.warn(
+            f"The bubble moves {abs(v * gridScale[0]):g} in 1 time step and its wall is "
+            f"{2 / sigma:g} thick. Use a time step of {needed / abs(v):g} or less; "
+            "pressures and energy flows from this grid will be wrong.",
+            UserWarning,
+            stacklevel=4,
+        )
     if widest > needed:
         warnings.warn(
             f"The bubble's wall is {2 / sigma:g} thick and the grid spacing is {widest:g}. "

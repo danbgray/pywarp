@@ -11,4 +11,7 @@ Each metric generator accepts a `grid_scale` (or `grid_scaling`) argument specif
 Energies are in geometric units, where G and c are both 1, so an energy density is 1/length^2 in the
 grid's own length unit. For a grid in metres, `energy_tensor(metric, units="si")` gives J/m^3.
 
+One geometric unit is 1.2e44 J/m^3, so rounding noise looks large in SI: flat space can show 1e28 J/m^3
+or more. Compare a value with the peak before reading anything into it.
+
 The time coordinate is a length too: the distance light travels in that time.

@@ -66,19 +66,42 @@ def test_static_frame_gives_the_same_energy():
     assert np.abs(found - exact)[inside].max() < 0.05 * np.abs(exact).max()
 
 
-def test_every_component_at_one_point():
-    """Against exact derivatives of the same metric, done symbolically with SymPy."""
-    expected = np.array([
-        [-0.0020849191683969485, 0.00945100821515132, 0.00038942040072011575, 0.0002596136004800772],
-        [0.00945100821515132, -0.010423150564522856, 0.0027106618770847786, 0.001807107918056519],
-        [0.00038942040072011575, 0.0027106618770847786, -0.002838749222766628, 0.0019245407708279524],
-        [0.0002596136004800772, 0.001807107918056519, 0.0019245407708279524, -0.004442533198456588],
-    ])
-    h = 1 / 32
-    centre = (0, 4 * h - 0.75, 4 * h - 1.5, 4 * h - 1)  # the middle point is (0.75, 1.5, 1)
-    metric = alcubierre_comoving_metric((1, 9, 9, 9), centre, V, R, SIGMA, (1, h, h, h))
+# Every component in the bubble's frame at (0.75, 1.5, 1), from exact derivatives in SymPy.
+REFERENCE = np.array([
+    [-0.0020849191683969485, 0.00945100821515132, 0.00038942040072011575, 0.0002596136004800772],
+    [0.00945100821515132, -0.010423150564522856, 0.0027106618770847786, 0.001807107918056519],
+    [0.00038942040072011575, 0.0027106618770847786, -0.002838749222766628, 0.0019245407708279524],
+    [0.0002596136004800772, 0.001807107918056519, 0.0019245407708279524, -0.004442533198456588],
+])
+SPACINGS = (1 / 16, 1 / 32, 1 / 40, 1 / 25)
+
+
+def test_every_component_in_the_bubbles_frame():
+    _ht, hx, hy, hz = SPACINGS
+    centre = (0, 4 * hx - 0.75, 4 * hy - 1.5, 4 * hz - 1)  # the middle point is (0.75, 1.5, 1)
+    metric = alcubierre_comoving_metric((1, 9, 9, 9), centre, V, R, SIGMA, SPACINGS)
     found = energy_tensor(metric)["tensor"][:, :, 0, 4, 4, 4]
-    assert np.allclose(found, expected, rtol=0, atol=3e-7)
+    assert np.allclose(found, REFERENCE, rtol=0, atol=1e-6)
+
+
+def test_every_component_while_the_bubble_moves():
+    """The same point seen from outside, with x = x' + v t, away from t = 0."""
+    ht, hx, hy, hz = SPACINGS
+    time = 0.5
+    centre = (4 * ht - time, 4 * hx - 0.75 - V * time, 4 * hy - 1.5, 4 * hz - 1)
+    metric = alcubierre_metric((9, 9, 9, 9), centre, V, R, SIGMA, SPACINGS)
+    found = energy_tensor(metric)["tensor"][:, :, 4, 4, 4, 4]
+    change = np.eye(4)
+    change[1, 0] = V
+    assert np.allclose(found, change @ REFERENCE @ change.T, rtol=0, atol=1e-6)
+
+
+def test_a_moving_bubble_needs_more_than_one_time():
+    metric = alcubierre_metric((1, 9, 9, 9), (0, 1, 1, 1), V, R, SIGMA, (1, 0.25, 0.25, 0.25))
+    with pytest.raises(ValueError, match="alcubierre_comoving_metric"):
+        energy_tensor(metric)
+    still = alcubierre_metric((1, 9, 9, 9), (0, 1, 1, 1), 0, R, SIGMA, (1, 0.25, 0.25, 0.25))
+    assert np.allclose(energy_tensor(still)["tensor"], 0, atol=1e-14)
 
 
 def test_space_around_a_black_hole_is_empty():
@@ -99,6 +122,19 @@ def test_space_around_a_black_hole_is_empty():
     coarse, fine = largest(0.25), largest(0.125)
     assert fine < 1e-6
     assert coarse / fine > 10
+
+
+def test_expanding_universe_of_dust():
+    """Space grows as t^(2/3): density 1 / (6 pi t^2) and no pressure (Einstein-de Sitter)."""
+    ht, size = 0.05, (9, 6, 6, 6)
+    t = 1 + np.arange(size[0]) * ht
+    metric = minkowski_metric(size, (ht, 0.2, 0.3, 0.4))
+    for i in (1, 2, 3):
+        metric["tensor"][i, i] = (t ** (4 / 3))[:, None, None, None]
+    found = energy_tensor(metric)["tensor"][:, :, 4, 3, 3, 3]
+    expected = np.zeros((4, 4))
+    expected[0, 0] = 1 / (6 * np.pi * t[4] ** 2)
+    assert np.allclose(found, expected, rtol=0, atol=1e-4 * expected[0, 0])
 
 
 def test_total_energy_matches_pfenning_and_ford():
@@ -138,6 +174,21 @@ def test_singular_metric_is_refused():
     metric = minkowski_metric((1, 6, 6, 6))
     metric["tensor"][3, 3, 0, 2, 2, 2] = 0
     with pytest.raises(ValueError, match="singular"):
+        energy_tensor(metric)
+
+
+def test_metric_singular_up_to_rounding_is_refused():
+    metric = minkowski_metric((1, 6, 6, 6))
+    metric["tensor"][0, 0] = np.nextafter(0.09, 1)
+    metric["tensor"][0, 1] = metric["tensor"][1, 0] = 0.3
+    with pytest.raises(ValueError, match="singular"):
+        energy_tensor(metric)
+
+
+def test_half_filled_metric_is_refused():
+    metric = minkowski_metric((1, 6, 6, 6))
+    metric["tensor"][0, 1] = 0.3
+    with pytest.raises(ValueError, match="symmetric"):
         energy_tensor(metric)
 
 

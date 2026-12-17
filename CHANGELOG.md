@@ -5,8 +5,9 @@
 **Energies from 0.1.0 are wrong. Please recompute them.**
 
 Fixed:
-- The solver summed over y and z in space instead of over the tensor's indices. For an Alcubierre
-  drive whose energy density runs from -0.00249 to 0, it gave -162.6 to 41.8.
+- The solver summed over y and z in space instead of over the tensor's indices. Given the correct
+  Alcubierre metric on one test grid, it returned -4088 to 1051, where the right answer ran
+  from -0.063 to 0.
 - The Alcubierre shape function was a shell that peaked at the wall. It is now equation 6 of
   [Alcubierre's paper](https://arxiv.org/abs/gr-qc/0009013): 1 at the ship, 0 far away.
 - The metric's time term left out `beta_i beta^i`.
@@ -21,8 +22,11 @@ Changed:
   grid in metres.
 - A grid needs 4 points along each axis for `"second"` and 6 for `"fourth"`. The time axis can also
   have 1 point, for a metric that does not change with time. A flat slice in space is refused.
-- A singular metric is an error. It used to be replaced by the identity.
-- You get a warning when the grid is too coarse for the bubble's wall.
+- These are now errors: a singular metric (it was replaced by the identity), a metric that is not
+  symmetric, and a moving bubble (`alcubierre_metric`) with only 1 time point.
+- You get a warning when the grid or the time step is too coarse for the bubble's wall.
+- `minkowski_metric` refuses a `grid_scaling` without 4 values. It used to ignore it.
+- `change_tensor_index` refuses to go from one mixed form to the other. It only changed the label.
 - The Rust extension is installed as `warp.warp_core`. The solver does not use it in this release.
 - `takeFiniteDifference1` and `takeFiniteDifference2` are replaced by `warp.solver.derivatives`.
 

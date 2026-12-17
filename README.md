@@ -49,8 +49,13 @@ metric = alcubierre_comoving_metric(
 )
 density = energy_tensor(metric)["tensor"][0, 0, 0]  # seen by an observer at rest
 
-print(density.min())  # about -0.0006: negative energy, in the wall
+print(density.min())  # -0.00060: negative energy, in the wall
 ```
+
+The exact value is -0.00062. This grid is the coarsest that gives no warning: here the energy density
+is up to 4% off, as a share of its peak, and some other components up to 15%. Halving the spacing
+cuts the error in the energy density about 12 times, and takes 8 times the memory. Edges that cut through the wall are less
+accurate.
 
 Energies are in geometric units (G = c = 1). Pass `units="si"` for J/m^3 on a grid in metres.
 
@@ -82,8 +87,8 @@ environment. To create a wheel manually you can also run `maturin build`.
 Some solver routines can run on a CUDA capable device when
 [CuPy](https://cupy.dev/) is installed. Pass ``try_gpu=1`` to functions such as
 ``energy_tensor`` to enable the GPU kernels. If CuPy is not
-available or no compatible GPU is detected the code automatically falls back to
-NumPy implementations.
+installed the code uses NumPy instead. If it is installed but finds no GPU, you get CuPy's error.
+The GPU path has not been run on a real GPU for this release.
 
 ## Testing
 

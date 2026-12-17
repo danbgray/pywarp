@@ -29,7 +29,11 @@ def c4Inv(tensor):
     try:
         inverse = np.linalg.inv(matrices)
     except np.linalg.LinAlgError:
-        raise ValueError("Metric tensor is singular and cannot be inverted.") from None
+        inverse = np.full_like(matrices, np.inf)
+    # Singular up to rounding: the inverse has no correct digits left.
+    size = np.abs(matrices).max(axis=(-2, -1)) * np.abs(inverse).max(axis=(-2, -1))
+    if np.any(size > 1e14):
+        raise ValueError("Metric tensor is singular and cannot be inverted.")
     return np.ascontiguousarray(np.moveaxis(inverse, (-2, -1), (0, 1)))
 
 
@@ -218,8 +222,16 @@ def get_energy_tensor(metric, diffOrder='fourth', try_gpu=0, units='geometric'):
         raise ValueError("units must be 'geometric' or 'si'.")
     if metric['index'].lower() != "covariant":
         raise ValueError("Metric index must be 'covariant' for this calculation.")
+    tensor = np.asarray(metric['tensor'])
+    if not np.allclose(tensor, np.swapaxes(tensor, 0, 1), equal_nan=True):
+        raise ValueError("The metric is not symmetric: g[i, j] and g[j, i] must be the same.")
+    if tensor.shape[2] == 1 and not metric.get('steady', True):
+        raise ValueError(
+            "This bubble moves through the grid, and 1 time point cannot show that. Use "
+            f"alcubierre_comoving_metric, or at least {POINTS_NEEDED[diffOrder]} time points."
+        )
 
-    energy_tensor = met2den(metric['tensor'], metric['scaling'], try_gpu, diffOrder)
+    energy_tensor = met2den(tensor, metric['scaling'], try_gpu, diffOrder)
     if units == 'si':
         energy_tensor = energy_tensor * SI_FACTOR
 
