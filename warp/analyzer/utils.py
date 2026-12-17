@@ -1,7 +1,9 @@
 import numpy as np
 from typing import Any, Dict
 from warp.solver import verify_tensor, c4Inv
+from warp.analyzer.not_reliable import not_reliable
 
+@not_reliable("its null directions carry time last and some timelike ones are not timelike")
 def generate_uniform_field(field_type: str, num_angular_vec: int, num_time_vec: int = 1) -> np.ndarray:
     """
     Generate a uniform field for different conditions.
@@ -27,6 +29,7 @@ def generate_uniform_field(field_type: str, num_angular_vec: int, num_time_vec: 
 
     return field
 
+@not_reliable("it leaves out the shift, so it is not the resting observer's frame")
 def get_eulerian_transformation_matrix(metric_tensor: np.ndarray, coords: Any) -> np.ndarray:
     """
     Get the Eulerian transformation matrix.
@@ -94,6 +97,7 @@ def get_inner_product(vector1: Dict[str, Any], vector2: Dict[str, Any], metric: 
     """
     return np.einsum('i...,ij...,j...->...', vector1['field'], metric['tensor'], vector2['field'])
 
+@not_reliable("it sums over space instead of the tensor")
 def get_trace(tensor: Dict[str, Any], metric: Dict[str, Any]) -> np.ndarray:
     """
     Get the trace of a tensor with the given metric.
@@ -121,6 +125,7 @@ def get_minkowski_metric(shape: list) -> Dict[str, Any]:
     np.fill_diagonal(tensor, [-1, 1, 1, 1])
     return {'type': 'metric', 'index': 'covariant', 'tensor': tensor}
 
+@not_reliable("it leaves out the shift, so it is not the resting observer's frame")
 def do_frame_transfer(metric: Dict[str, Any], energy_tensor: Dict[str, Any], frame: str) -> Dict[str, Any]:
     """
     Perform frame transfer on the energy tensor.
@@ -140,6 +145,7 @@ def do_frame_transfer(metric: Dict[str, Any], energy_tensor: Dict[str, Any], fra
     else:
         raise ValueError('Unsupported frame type')
 
+@not_reliable("it sums over space instead of the tensor")
 def change_tensor_index(tensor: Dict[str, Any], index: str, metric: Dict[str, Any] = None) -> Dict[str, Any]:
     """
     Change the index of a tensor.

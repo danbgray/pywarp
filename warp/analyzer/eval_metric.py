@@ -5,7 +5,9 @@ from warp.solver.get_energy_tensor import get_energy_tensor
 from warp.analyzer.do_frame_transfer import do_frame_transfer
 from warp.analyzer.get_energy_conditions import get_energy_conditions
 from warp.analyzer.get_scalars import get_scalars
+from warp.analyzer.not_reliable import not_reliable
 
+@not_reliable("it returned zeros, meaning no violation, when its calculations failed")
 def eval_metric(metric: Dict[str, Any], try_gpu: int = 0, keep_positive: int = 1, num_angular_vec: int = 100, num_time_vec: int = 10) -> Dict[str, Any]:
     """
     Evaluates the metric and returns the core analysis products.

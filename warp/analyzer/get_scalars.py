@@ -1,6 +1,7 @@
 import numpy as np
 from warp.analyzer.change_tensor_index import change_tensor_index
 from warp.analyzer.utils import cov_div, get_trace
+from warp.analyzer.not_reliable import not_reliable
 
 
 def three_plus_one_decomposer(metric):
@@ -60,6 +61,7 @@ def _invert_metric(tensor: np.ndarray) -> np.ndarray:
         inv_flat[:, :, idx] = np.linalg.inv(flat[:, :, idx])
     return inv_flat.reshape(4, 4, *shape)
 
+@not_reliable("it sums over space instead of the tensor")
 def get_scalars(metric):
     """Return kinematic scalars for ``metric``.
 
