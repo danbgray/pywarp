@@ -59,7 +59,7 @@ impl State {
 /// Goes up when anything here changes meaning. The page refuses one it does not know.
 #[no_mangle]
 pub extern "C" fn abi() -> u32 {
-    1
+    2
 }
 
 /// Where the page writes the 5 settings: scenario (0 flat, 1 Alcubierre), wall
@@ -126,5 +126,25 @@ pub extern "C" fn total() -> u32 {
     }
     let total = settings.total();
     state.buffer[..3].copy_from_slice(&[total.net, total.positive, total.negative]);
+    DONE
+}
+
+/// What the crew sees in `n` directions, even steps from ahead (0) to behind (pi).
+/// Writes 2 numbers each: the angle the light really came from, in radians from
+/// the way ahead, and its shift, frequency seen over frequency sent. A dark
+/// direction is written as -1 and 0.
+#[no_mangle]
+pub extern "C" fn sky(n: u32) -> u32 {
+    let state = state();
+    let Some(settings) = state.read() else { return BAD_SETTINGS };
+    let n = n as usize;
+    if n < 2 || n > state.buffer.len() / 2 {
+        return BAD_REQUEST;
+    }
+    for i in 0..n {
+        let angle = std::f64::consts::PI * i as f64 / (n - 1) as f64;
+        let (from, shift) = settings.look(angle).map_or((-1.0, 0.0), |ray| (ray.from, ray.shift));
+        state.buffer[2 * i..2 * i + 2].copy_from_slice(&[from, shift]);
+    }
     DONE
 }

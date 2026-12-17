@@ -30,7 +30,7 @@ const SOLAR_MASS_METRES = 1476.625;
 
 test("it needs nothing from the page", () => {
   assert.deepEqual(WebAssembly.Module.imports(compiled), []);
-  assert.equal(load().sim.abi(), 1);
+  assert.equal(load().sim.abi(), 2);
 });
 
 test("both fields match the papers", () => {
@@ -50,6 +50,21 @@ test("both fields match the papers", () => {
   near(energy[0], -(((v * slope * side) / r) ** 2) / (32 * Math.PI), 1e-12);
   assert.equal(energy[0], energy[1]);
   assert.ok(Math.abs(energy[2]) < 1e-18);
+});
+
+test("the sky is bluer ahead, redder behind, and dark where light cannot catch up", () => {
+  const { sim, set, read } = load(), at = sim.points(181);
+  set(ALCUBIERRE, TANH, 2, 100, 20);
+  assert.equal(sim.sky(181), DONE);
+  const sky = read(at, 362), from = (i) => sky[2 * i], shift = (i) => sky[2 * i + 1];
+  near(shift(0), 3, 1e-9);
+  near(shift(90), 1, 1e-9);
+  for (let i = 0; i < 160; i++) assert.ok(Math.abs(shift(i) - (1 + 2 * Math.cos(from(i)))) < 1e-6, `${i}`);
+  assert.ok(Math.abs(from(160) - 2 * Math.PI / 3) < 1e-3, "nothing comes from beyond 120 degrees at 2 c");
+  assert.deepEqual([from(180), shift(180)], [-1, 0]);
+  assert.deepEqual([sim.sky(1), sim.sky(182 * 2)], [BAD_REQUEST, BAD_REQUEST]);
+  set(ALCUBIERRE, TANH, 9, 100, 20);
+  assert.equal(sim.sky(181), BAD_SETTINGS);
 });
 
 test("the total matches the design's figures", () => {

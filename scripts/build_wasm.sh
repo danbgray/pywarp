@@ -10,7 +10,7 @@ rustup target add wasm32-unknown-unknown --toolchain "$rust" >/dev/null 2>&1
 sysroot="$(rustc "+$rust" --print sysroot)"
 # The file is public: keep this computer's folders out of it.
 export RUSTFLAGS="--remap-path-prefix=$PWD=/pywarp --remap-path-prefix=$sysroot=/rust --remap-path-prefix=$HOME=/home"
-cargo "+$rust" build --locked --profile wasm --target wasm32-unknown-unknown -p warp_sim
+cargo "+$rust" build ${CARGO_JOBS:+-j$CARGO_JOBS} --locked --profile wasm --target wasm32-unknown-unknown -p warp_sim
 
 out="${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/wasm/warp_sim.wasm"
 if grep -aqF -e "$HOME" -e "$(id -un)" "$out"; then
