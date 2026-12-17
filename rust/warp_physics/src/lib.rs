@@ -5,10 +5,13 @@
 //! `B^2 (dx^2 + dy^2 + dz^2)`, and it flows past with velocity `W`.
 //! Lengths are in metres and G = c = 1.
 
+mod energy;
 mod jet;
 mod scenario;
+mod total;
 mod wall;
 
 pub use jet::Jet;
 pub use scenario::{Local, Refused, Scenario, Settings};
+pub use total::{Total, KG_PER_METRE, SOLAR_MASS_METRES};
 pub use wall::{Wall, WallShape};
