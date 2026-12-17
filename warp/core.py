@@ -20,7 +20,7 @@ def minkowski_metric(grid_size, grid_scaling=(1, 1, 1, 1)):
     return metric_get_minkowski(grid_size, grid_scaling)
 
 
-def energy_tensor(metric, diff_order="fourth", try_gpu=0):
+def energy_tensor(metric, diff_order="fourth", try_gpu=0, units="geometric"):
     """Compute the stress-energy tensor for *metric*.
 
     Parameters
@@ -31,5 +31,7 @@ def energy_tensor(metric, diff_order="fourth", try_gpu=0):
         Differentiation order, ``"second"`` or ``"fourth"``.
     try_gpu : int, optional
         Attempt GPU execution when non-zero and CuPy is available.
+    units : str, optional
+        ``"geometric"`` (G = c = 1) or ``"si"`` (J/m^3, for a grid in metres).
     """
-    return _get_energy_tensor(metric, diffOrder=diff_order, try_gpu=try_gpu)
+    return _get_energy_tensor(metric, diffOrder=diff_order, try_gpu=try_gpu, units=units)

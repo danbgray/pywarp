@@ -1,11 +1,7 @@
 import numpy as np
 import pytest
 
-from warp.solver.get_energy_tensor import (
-    takeFiniteDifference1,
-    takeFiniteDifference2,
-    _ricciT_loops,
-)
+from warp.solver.get_energy_tensor import _ricciT_loops
 
 
 def _import_rust_funcs():
@@ -30,7 +26,7 @@ def test_take_finite_difference1_rust_matches_python():
     tensor = np.random.rand(3, 4, 5)
     delta = [0.1, 0.2, 0.3]
     axis = 1
-    py_res = takeFiniteDifference1(tensor, axis, delta)
+    py_res = np.gradient(tensor, delta[axis], axis=axis)
     rust_res = rust_f1(tensor, axis, delta)
     assert np.allclose(py_res, rust_res)
 
@@ -40,7 +36,7 @@ def test_take_finite_difference2_rust_matches_python():
     tensor = np.random.rand(3, 4, 5)
     delta = [0.1, 0.2, 0.3]
     axis1, axis2 = 0, 2
-    py_res = takeFiniteDifference2(tensor, axis1, axis2, delta)
+    py_res = np.gradient(np.gradient(tensor, delta[axis1], axis=axis1), delta[axis2], axis=axis2)
     rust_res = rust_f2(tensor, axis1, axis2, delta)
     assert np.allclose(py_res, rust_res)
 

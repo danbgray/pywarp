@@ -5,8 +5,8 @@ from math import factorial
 
 import numpy as np
 
-# order name: (accuracy, fewest points an axis can have)
-_ORDERS = {"second": (2, 4), "fourth": (4, 6)}
+_ACCURACY = {"second": 2, "fourth": 4}
+POINTS_NEEDED = {"second": 4, "fourth": 6}
 
 
 @lru_cache(maxsize=None)
@@ -19,9 +19,9 @@ def _weights(offsets, derivative):
 
 
 def _difference(a, axis, spacing, derivative, order, xp):
-    if order not in _ORDERS:
+    if order not in _ACCURACY:
         raise ValueError("Order Flag Not Specified Correctly. Options: 'fourth' or 'second'")
-    accuracy, needed = _ORDERS[order]
+    accuracy, needed = _ACCURACY[order], POINTS_NEEDED[order]
     a = xp.moveaxis(xp.asarray(a, dtype=float), axis, 0)
     n = a.shape[0]
     if n < needed:
