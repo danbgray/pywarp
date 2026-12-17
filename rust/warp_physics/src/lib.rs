@@ -7,6 +7,7 @@
 
 mod energy;
 mod jet;
+mod rings;
 mod scenario;
 mod total;
 mod wall;

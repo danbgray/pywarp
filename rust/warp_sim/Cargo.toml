@@ -1,0 +1,12 @@
+[package]
+name = "warp_sim"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "warp_physics for a web page: plain functions over the module's own memory"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+warp_physics = { path = "../warp_physics" }
