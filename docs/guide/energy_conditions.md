@@ -1,5 +1,8 @@
 # Energy Condition Evaluation
 
+> Switched off in 0.2.0, because the answers were wrong. The functions raise `NotReliableError`
+> until they are rewritten for 0.3.0.
+
 Energy conditions quantify how the stress--energy tensor behaves with respect to different classes of observers. PyWarp implements the classic point-wise conditions:
 
 - **Null Energy Condition (NEC)**

@@ -10,7 +10,9 @@ from warp.analyzer.utils import (
 )
 from warp.solver import verify_tensor
 from warp.metrics.get_minkowski import metric_get_minkowski
+from warp.analyzer.not_reliable import not_reliable
 
+@not_reliable("it tests the wrong directions in the wrong frame")
 def get_energy_conditions(energy_tensor: Dict[str, Any], metric: Dict[str, Any], condition: str, num_angular_vec: int = 100, num_time_vec: int = 10, return_vec: int = 0) -> Tuple[np.ndarray, Union[np.ndarray, None], Union[np.ndarray, None]]:
     """
     Function to get the energy conditions of an energy tensor.

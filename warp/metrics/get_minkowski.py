@@ -12,9 +12,8 @@ def metric_get_minkowski(grid_size, grid_scaling=(1, 1, 1, 1)):
     Returns:
     - metric (dict): Metric tensor represented as a dictionary.
     """
-    # Handle default input arguments
-    if len(grid_scaling) < 4:
-        grid_scaling = (1, 1, 1, 1)
+    if len(grid_scaling) != 4:
+        raise ValueError("grid_scaling needs 4 spacings: t, x, y and z.")
 
     # Initialize metric dictionary
     metric = {

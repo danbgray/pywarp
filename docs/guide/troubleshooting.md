@@ -2,15 +2,21 @@
 
 ## Singular matrix errors
 
-Some routines invert the metric tensor and will fail if it becomes singular. If you encounter `ValueError: Metric tensor is singular and cannot be inverted`, reduce the bubble velocity or increase `R` and `sigma` so the grid adequately resolves the warp bubble.
+Some routines invert the metric tensor and will fail if it becomes singular. If you encounter `ValueError: Metric tensor is singular and cannot be inverted`, check the metric you passed in: its determinant is 0 at some grid point. The built-in metrics are never singular.
+
+## The wall is too thin for the grid
+
+This warning means fewer than 4 grid points cross the bubble's wall, so the energies will be wrong. Use a smaller grid spacing or a smaller `sigma`.
 
 ## Recommended Alcubierre parameters
 
-For experimentation the notebooks use:
+For experimentation use:
 
 ```python
-from warp.core import alcubierre_metric
-metric = alcubierre_metric((1, 64, 64, 64), (0, 32, 32, 32), v=0.5, R=8, sigma=4)
+from warp.core import alcubierre_comoving_metric
+metric = alcubierre_comoving_metric(
+    (1, 49, 49, 49), (0, 12, 12, 12), v=0.5, R=8, sigma=1, grid_scale=(1, 0.5, 0.5, 0.5)
+)
 ```
 
-These values avoid singularities on a 64\^3 grid and work well with the examples in [intro.ipynb](../notebooks/intro.ipynb).
+The wall is 2 thick and the points are 0.5 apart, so 4 points cross it.

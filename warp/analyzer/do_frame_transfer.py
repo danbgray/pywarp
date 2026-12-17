@@ -3,6 +3,7 @@
 from typing import Dict, Any
 
 import numpy as np
+from warp.analyzer.not_reliable import not_reliable
 
 from warp.solver import verify_tensor
 from .utils import (
@@ -10,6 +11,7 @@ from .utils import (
     get_eulerian_transformation_matrix,
 )
 
+@not_reliable("it leaves out the shift, so it is not the resting observer's frame")
 def do_frame_transfer(
     metric: Dict[str, Any],
     energy_tensor: Dict[str, Any],

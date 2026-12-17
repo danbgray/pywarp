@@ -1,9 +1,16 @@
 import numpy as np
 from datetime import date
-from .utils import setMinkowskiThreePlusOne, shapeFunction_Alcubierre, threePlusOneBuilder
+from .utils import (
+    setMinkowskiThreePlusOne,
+    shapeFunction_Alcubierre,
+    threePlusOneBuilder,
+    warnIfWallUnresolved,
+)
 
 def metric_get_alcubierre(gridSize, worldCenter, v, R, sigma, gridScale=(1, 1, 1, 1)):
     metric = {
+        # The bubble crosses this grid, so one moment does not tell the solver everything.
+        "steady": v == 0,
         "params": {
             "gridSize": gridSize,
             "worldCenter": worldCenter,
@@ -28,9 +35,10 @@ def metric_get_alcubierre(gridSize, worldCenter, v, R, sigma, gridScale=(1, 1, 1
     z = z_indices * gridScale[3] - worldCenter[3]
     t = t_indices * gridScale[0] - worldCenter[0]
 
-    xs = t * v * c
+    xs = t * v
     r = np.sqrt((x - xs)**2 + y**2 + z**2)
     fs = shapeFunction_Alcubierre(r, R, sigma)
+    warnIfWallUnresolved(gridScale, sigma, v if gridSize[0] > 1 else 0)
 
     beta[0] = -v * fs
 
@@ -68,12 +76,10 @@ def metric_get_alcubierre_comoving(gridSize, worldCenter, v, R, sigma, gridScale
 
     r = np.sqrt(x**2 + y**2 + z**2)
     fs = shapeFunction_Alcubierre(r, R, sigma)
+    warnIfWallUnresolved(gridScale, sigma)
 
     beta[0] = v * (1 - fs)
 
     metric["tensor"] = threePlusOneBuilder(alpha, beta, gamma)
 
     return metric
-
-# Define the speed of light constant (in whatever units you're using)
-c = 1  # You may need to adjust this value based on your unit system

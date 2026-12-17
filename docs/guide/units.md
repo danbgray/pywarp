@@ -6,8 +6,12 @@ PyWarp operates in natural units where the speed of light \(c\) is set to one. T
 
 Each metric generator accepts a `grid_scale` (or `grid_scaling`) argument specifying the spacing along `(t, x, y, z)`. For example `grid_scale=(1, 10, 10, 10)` treats each spatial step as ten times larger than the default.
 
-## Converting to physical units
+## Energy units
 
-To convert results to metres and seconds multiply the grid indices by your chosen spatial step and divide or multiply by `c` as required. The constant is defined in `warp.metrics.get_alcubierre` and can be adjusted if you prefer another unit system.
+Energies are in geometric units, where G and c are both 1, so an energy density is 1/length^2 in the
+grid's own length unit. For a grid in metres, `energy_tensor(metric, units="si")` gives J/m^3.
 
-Typical notebooks assume unit spacing which keeps the equations simple. When experimenting with physical scales, ensure that all metric parameters and plotted distances use the same conversion factor.
+One geometric unit is 1.2e44 J/m^3, so rounding noise looks large in SI: flat space can show 1e28 J/m^3
+or more. Compare a value with the peak before reading anything into it.
+
+The time coordinate is a length too: the distance light travels in that time.

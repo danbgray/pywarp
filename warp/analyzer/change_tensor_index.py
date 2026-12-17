@@ -98,6 +98,8 @@ def change_tensor_index(input_tensor: Dict[str, Any], index: str, metric_tensor:
                 metric_tensor['tensor'] = _tensor_inv(metric_tensor['tensor'])
                 metric_tensor['index'] = 'contravariant'
             output_tensor['tensor'] = mix_index1(input_tensor, metric_tensor)
+        elif input_tensor['index'].lower() != index.lower():
+            raise ValueError(f"Changing {input_tensor['index']} to {index} is not supported.")
 
     output_tensor['index'] = index
     return output_tensor

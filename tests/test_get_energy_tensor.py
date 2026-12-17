@@ -14,17 +14,17 @@ def test_get_energy_tensor():
 
     Assertions:
     - The type of the resulting tensor should be "Stress-Energy".
-    - The shape of the resulting tensor should be (4, 4, 2, 2, 2, 2).
+    - The shape of the resulting tensor should be (4, 4, 6, 6, 6, 6).
     - The coordinates of the resulting tensor should be "cartesian".
     - The index type of the resulting tensor should be "contravariant".
     - The order of the computation should be "fourth".
     - The name of the resulting tensor should match the input metric name.
     - The date of the resulting tensor should be a date instance.
     """
-    tensor = np.zeros((4, 4, 2, 2, 2, 2))
+    tensor = np.zeros((4, 4, 6, 6, 6, 6))
 
     # Use broadcasting to set tensor values without loops
-    indices = np.arange(2)
+    indices = np.arange(6)
     i, j, k, l = np.meshgrid(indices, indices, indices, indices, indexing='ij')
 
     tensor[0, 0, i, j, k, l] = -1  # g_tt = -1
@@ -45,7 +45,8 @@ def test_get_energy_tensor():
 
     # Assertions to validate the results
     assert energy['type'] == "Stress-Energy"
-    assert energy['tensor'].shape == (4, 4, 2, 2, 2, 2)
+    assert energy['tensor'].shape == (4, 4, 6, 6, 6, 6)
+    assert np.allclose(energy['tensor'], 0, atol=1e-14)
     assert energy['coords'] == "cartesian"
     assert energy['index'] == "contravariant"
     assert energy['order'] == 'fourth'
