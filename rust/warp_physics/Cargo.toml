@@ -1,0 +1,8 @@
+[package]
+name = "warp_physics"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Warp drive spacetimes: how space stretches and what it costs"
+
+[dependencies]
