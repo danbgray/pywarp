@@ -19,7 +19,7 @@ pub enum Refused {
 impl fmt::Display for Refused {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
-            Refused::Speed => "speed must be from 0 to 5 times the speed of light",
+            Refused::Speed => "speed must be from 0 to 10 times the speed of light",
             Refused::Radius => "radius must be from 10 to 1,000 m",
             Refused::Thickness => "wall thickness must be from 1/1000 to 0.4 of the radius",
         })
@@ -52,7 +52,7 @@ impl Settings {
         radius: f64,
         thickness: f64,
     ) -> Result<Self, Refused> {
-        if !(0.0..=5.0).contains(&speed) {
+        if !(0.0..=10.0).contains(&speed) {
             return Err(Refused::Speed);
         }
         if !(10.0..=1000.0).contains(&radius) {
@@ -103,7 +103,7 @@ mod tests {
 
     #[test]
     fn bad_settings_are_refused_by_name() {
-        for speed in [-0.1, 5.1, f64::NAN, f64::INFINITY] {
+        for speed in [-0.1, 10.1, f64::NAN, f64::INFINITY] {
             assert_eq!(alcubierre(speed, 100.0, 20.0), Err(Refused::Speed));
         }
         for radius in [0.0, 9.9, 1001.0, f64::NAN, -100.0] {
@@ -120,7 +120,7 @@ mod tests {
         for radius in [10.0, 70.0, 700.0, 1000.0] {
             for thickness in [radius / 1000.0, 0.4 * radius] {
                 assert!(alcubierre(0.0, radius, thickness).is_ok());
-                assert!(alcubierre(5.0, radius, thickness).is_ok());
+                assert!(alcubierre(10.0, radius, thickness).is_ok());
             }
         }
     }

@@ -9,7 +9,7 @@ fn bubble(shape: WallShape, speed: f64, thickness: f64) -> Settings {
 
 fn each(mut check: impl FnMut(f64, &Settings)) {
     for shape in [WallShape::Tanh, WallShape::Compact] {
-        for speed in [0.1, 0.9, 1.0, 1.5, 5.0] {
+        for speed in [0.1, 0.9, 1.0, 1.5, 5.0, 10.0] {
             for thickness in [0.1, 5.0, 40.0] {
                 check(speed, &bubble(shape, speed, thickness));
             }

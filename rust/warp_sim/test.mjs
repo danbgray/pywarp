@@ -63,7 +63,7 @@ test("the sky is bluer ahead, redder behind, and dark where light cannot catch u
   assert.ok(Math.abs(from(160) - 2 * Math.PI / 3) < 1e-3, "nothing comes from beyond 120 degrees at 2 c");
   assert.deepEqual([from(180), shift(180)], [-1, 0]);
   assert.deepEqual([sim.sky(1), sim.sky(182 * 2)], [BAD_REQUEST, BAD_REQUEST]);
-  set(ALCUBIERRE, TANH, 9, 100, 20);
+  set(ALCUBIERRE, TANH, 11, 100, 20);
   assert.equal(sim.sky(181), BAD_SETTINGS);
 });
 
@@ -87,7 +87,7 @@ test("bad settings give a status, not a number", () => {
   sim.points(10);
   assert.equal(sim.total(), BAD_SETTINGS, "nothing was set yet");
   const good = [ALCUBIERRE, TANH, 0.5, 100, 20];
-  for (const [place, value] of [[0, 2], [0, 0.5], [1, -1], [2, 5.01], [2, NaN], [3, 9], [3, Infinity], [4, 0.05], [4, 41], [4, NaN]]) {
+  for (const [place, value] of [[0, 2], [0, 0.5], [1, -1], [2, 10.01], [2, NaN], [3, 9], [3, Infinity], [4, 0.05], [4, 41], [4, NaN]]) {
     set(...good.with(place, value));
     for (const call of [() => sim.total(), () => sim.field(ENERGY, 1), () => sim.rings(8, 200)]) {
       assert.equal(call(), BAD_SETTINGS, `setting ${place} = ${value}`);
