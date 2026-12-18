@@ -59,7 +59,7 @@ impl State {
 /// Goes up when anything here changes meaning. The page refuses one it does not know.
 #[no_mangle]
 pub extern "C" fn abi() -> u32 {
-    2
+    3
 }
 
 /// Where the page writes the 5 settings: scenario (0 flat, 1 Alcubierre), wall
@@ -145,6 +145,36 @@ pub extern "C" fn sky(n: u32) -> u32 {
         let angle = std::f64::consts::PI * i as f64 / (n - 1) as f64;
         let (from, shift) = settings.look(angle).map_or((-1.0, 0.0), |ray| (ray.from, ray.shift));
         state.buffer[2 * i..2 * i + 2].copy_from_slice(&[from, shift]);
+    }
+    DONE
+}
+
+/// What a camera far outside sees of the bubble from `angle` radians off the
+/// way ahead (see `Settings::seen`), on an `n` by `n` grid of its picture that
+/// reaches `half` bubble radii either side of the centre, row by row from the
+/// top left. Writes 4 numbers a point: the direction the light came from (x
+/// ahead, y up, z towards the camera's side) and its shift, or 4 zeros where
+/// no light arrives. Needs the room `points(2 * n * n)` makes. The bottom half
+/// is the top half's mirror, so only the top half is traced.
+#[no_mangle]
+pub extern "C" fn view(angle: f64, half: f64, n: u32) -> u32 {
+    let state = state();
+    let Some(settings) = state.read() else { return BAD_SETTINGS };
+    let n = n as usize;
+    let fits = angle > 0.0 && angle < std::f64::consts::PI && half > 0.0 && half <= 100.0;
+    if n < 2 || 4 * n * n > state.buffer.len() || !fits {
+        return BAD_REQUEST;
+    }
+    let across = |i: usize| half * (2.0 * i as f64 / (n - 1) as f64 - 1.0);
+    for row in 0..n.div_ceil(2) {
+        let up = -across(row);
+        for col in 0..n {
+            let point = settings.seen(angle, across(col), up).map_or([0.0; 4], |s| [s.from[0], s.from[1], s.from[2], s.shift]);
+            let top = 4 * (row * n + col);
+            let bottom = 4 * ((n - 1 - row) * n + col);
+            state.buffer[top..top + 4].copy_from_slice(&point);
+            state.buffer[bottom..bottom + 4].copy_from_slice(&[point[0], -point[1], point[2], point[3]]);
+        }
     }
     DONE
 }

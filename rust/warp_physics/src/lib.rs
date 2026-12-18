@@ -7,6 +7,7 @@
 
 mod energy;
 mod jet;
+mod pass;
 mod rings;
 mod scenario;
 mod sky;
@@ -14,6 +15,7 @@ mod total;
 mod wall;
 
 pub use jet::Jet;
+pub use pass::Seen;
 pub use scenario::{Local, Refused, Scenario, Settings};
 pub use sky::Ray;
 pub use total::{Total, KG_PER_METRE, SOLAR_MASS_METRES};

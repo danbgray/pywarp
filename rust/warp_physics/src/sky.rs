@@ -15,7 +15,6 @@ pub struct Ray {
 /// horizon: it never came from outside.
 const TRAPPED: f64 = 40.0;
 const MOST_STEPS: usize = 20_000;
-const TOLERANCE: f64 = 1e-10;
 
 impl Settings {
     /// Follows the light seen at `angle` from the way ahead back out of the
@@ -36,7 +35,7 @@ impl Settings {
         let mut at = [0.0, 0.0, angle + PI, 0.0];
         let mut step = 0.01;
         for _ in 0..MOST_STEPS {
-            let (next, error) = dormand_prince(back, at, step);
+            let (next, error) = dormand_prince(back, at, step, 1e-10);
             if error <= 1.0 {
                 at = next;
                 if at[3] > TRAPPED {
@@ -55,8 +54,13 @@ impl Settings {
     }
 }
 
-/// 1 step of the Dormand-Prince 5(4) method, and its error against the tolerance.
-fn dormand_prince(f: impl Fn([f64; 4]) -> [f64; 4], y: [f64; 4], h: f64) -> ([f64; 4], f64) {
+/// 1 step of the Dormand-Prince 5(4) method, and its error against `tolerance`.
+pub(crate) fn dormand_prince<const N: usize>(
+    f: impl Fn([f64; N]) -> [f64; N],
+    y: [f64; N],
+    h: f64,
+    tolerance: f64,
+) -> ([f64; N], f64) {
     const A: [&[f64]; 6] = [
         &[1.0 / 5.0],
         &[3.0 / 40.0, 9.0 / 40.0],
@@ -74,22 +78,22 @@ fn dormand_prince(f: impl Fn([f64; 4]) -> [f64; 4], y: [f64; 4], h: f64) -> ([f6
         22.0 / 525.0,
         -1.0 / 40.0,
     ];
-    let along = |k: &[[f64; 4]], weights: &[f64]| {
-        let mut sum = [0.0; 4];
+    let along = |k: &[[f64; N]], weights: &[f64]| {
+        let mut sum = [0.0; N];
         for (slope, weight) in k.iter().zip(weights) {
-            for i in 0..4 {
+            for i in 0..N {
                 sum[i] += h * weight * slope[i];
             }
         }
         sum
     };
-    let plus = |d: [f64; 4]| [y[0] + d[0], y[1] + d[1], y[2] + d[2], y[3] + d[3]];
-    let mut k = [[0.0; 4]; 7];
+    let plus = |d: [f64; N]| std::array::from_fn(|i| y[i] + d[i]);
+    let mut k = [[0.0; N]; 7];
     k[0] = f(y);
     for i in 0..6 {
         k[i + 1] = f(plus(along(&k[..=i], A[i])));
     }
     let off = along(&k, &E);
-    let error = off.iter().fold(0.0_f64, |most, e| most.max(e.abs())) / TOLERANCE;
+    let error = off.iter().fold(0.0_f64, |most, e| most.max(e.abs())) / tolerance;
     (plus(along(&k[..6], A[5])), if error.is_finite() { error } else { 1e9 })
 }
