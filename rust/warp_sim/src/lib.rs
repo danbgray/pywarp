@@ -162,7 +162,8 @@ pub extern "C" fn view(angle: f64, half: f64, n: u32) -> u32 {
     let Some(settings) = state.read() else { return BAD_SETTINGS };
     let n = n as usize;
     let fits = angle > 0.0 && angle < std::f64::consts::PI && half > 0.0 && half <= 100.0;
-    if n < 2 || 4 * n * n > state.buffer.len() || !fits {
+    let room = n.checked_mul(n).and_then(|m| m.checked_mul(4));
+    if n < 2 || room.is_none_or(|m| m > state.buffer.len()) || !fits {
         return BAD_REQUEST;
     }
     let across = |i: usize| half * (2.0 * i as f64 / (n - 1) as f64 - 1.0);
